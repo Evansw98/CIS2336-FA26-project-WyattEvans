@@ -41,15 +41,25 @@ if(fs.existsSync(filePath)){
     }
 }
 
+let conflict = false;
+
 for (let i = 0; i < existingData.length; i++){
     if (existingData[i].date == newEntry.date && existingData[i].room == newEntry.room){
-        
+        if (existingData[i].end > newEntry.start && existingData[i].start < newEntry.end){
+            conflict = true;
+            break;
+        }
     }
 }
 
-existingData.push(newEntry);
-
-fs.writeFileSync(filePath, JSON.stringify(existingData));
+if (conflict) {
+    res.send("Sorry, your booking conflicts with another reservation. Please select a different room or time.")
+}
+else{
+    existingData.push(newEntry);
+    fs.writeFileSync(filePath, JSON.stringify(existingData));
+    res.send("Your booking has been reserved!");
+}
 
 });
 
